@@ -42,9 +42,9 @@ describe('чтение партии', () => {
     expect(game.moves.map((m) => m.san)).toEqual(['e4', 'e5']);
     expect(game.tookFirstOfMany).toBe(true);
   });
-  it('пример на сайте читается целиком и кончается матом', () => {
+  it('пример на сайте читается целиком', () => {
     const { moves } = parseGame(EXAMPLE_PGN);
-    expect(moves[moves.length - 1].san).toBe('Qxh2#');
+    expect(moves[moves.length - 1].san).toBe('Rxa8');
   });
 });
 

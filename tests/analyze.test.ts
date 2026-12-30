@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, it } from 'vitest';
-import { analyzeGame, findMistakes, judgeAttempt } from '../src/core/analyze';
+import { analyzeGame, findMistakes, judgeAttempt, NODES_DEEP } from '../src/core/analyze';
 import { chancesFor, whiteChances } from '../src/core/chances';
 import { parseGame } from '../src/core/game';
 import { AnalysisCancelled, parseInfo } from '../src/core/uci';
@@ -33,6 +33,17 @@ describe('проверка ответа в тренировке', () => {
     expect(judgeAttempt({ mate: 1 }, { cp: 900 }, 'w')).toBe('weaker');
     expect(judgeAttempt({ mate: 1 }, { mate: 2 }, 'w')).toBe('good');
     expect(judgeAttempt({ mate: 1 }, { cp: 0 }, 'w')).toBe('wrong');
+  });
+});
+
+describe('почти равные ходы на настоящем движке', () => {
+  const start = parseGame('1. e4').startFen;
+  const score = async (moves: string[]) => (await engine.search({ startFen: start, moves, nodes: NODES_DEEP })).score;
+
+  it('в начале партии засчитываются e4, d4 и Nf3, а g4 нет', async () => {
+    const best = await score([]);
+    for (const move of ['e2e4', 'd2d4', 'g1f3']) expect(judgeAttempt(best, await score([move]), 'w')).toBe('good');
+    expect(judgeAttempt(best, await score(['g2g4']), 'w')).toBe('wrong');
   });
 });
 
