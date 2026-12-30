@@ -26,6 +26,7 @@ function plural(n: number, one: string, few: string, many: string): string {
   return many;
 }
 const inMoves = (n: number) => (n === 1 ? 'в один ход' : `в ${n} ${plural(n, 'ход', 'хода', 'ходов')}`);
+const points = (n: number) => `${n} ${plural(n, 'очко', 'очка', 'очков')}`;
 const sideGen = (c: Color) => (c === 'w' ? 'белых' : 'чёрных');
 const joinAnd = (list: string[]) =>
   list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} и ${list[list.length - 1]}`;
@@ -170,6 +171,7 @@ const ru = {
     progress: (i: number, n: number) => `${i} из ${n}`,
     typeMove: 'Или напиши ход',
     check: 'Проверить',
+    noSuchMove: 'Такого хода здесь нет. Напиши, например: Nf3 или e4.',
     checking: 'Проверяем ход…',
     hint: 'Подсказка',
     hintPiece: (p: PieceAt) => `Присмотрись: здесь поможет ${nom(p)}.`,
@@ -277,7 +279,9 @@ const ru = {
           text:
             e.gotValue === VALUE[e.got.piece]
               ? `В этом размене ты отдаёшь ${NAMES[e.gave.piece][1]}, а получаешь только ${NAMES[e.got.piece][1]}.`
-              : `В этом размене ты отдаёшь ${NAMES[e.gave.piece][1]} (цена ${VALUE[e.gave.piece]}), а вернуть можно материала только на ${Math.max(0, e.gotValue)}.`,
+              : e.gotValue > 0
+                ? `Ты отдаёшь ${NAMES[e.gave.piece][1]} (${points(VALUE[e.gave.piece])}), а взамен получаешь всего ${points(e.gotValue)}.`
+                : `Ты отдаёшь ${NAMES[e.gave.piece][1]} за ${NAMES[e.got.piece][1]}, и дальше соперник забирает ещё.`,
           rule: 'Перед разменом сравни цену: пешка 1, конь и слон по 3, ладья 5, ферзь 9.',
         };
       case 'fork': {

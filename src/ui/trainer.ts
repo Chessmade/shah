@@ -264,6 +264,8 @@ export class Trainer {
             void this.tryMove(found.ok.from + found.ok.to + (found.ok.promotion ?? ''));
           } else {
             typed.setAttribute('aria-invalid', 'true');
+            this.message = d.noSuchMove;
+            verdict.textContent = d.noSuchMove;
             typed.select();
           }
         },
@@ -273,7 +275,9 @@ export class Trainer {
       h('button', { type: 'submit', class: 'btn' }, d.check),
     );
 
+    const verdict = h('p', { class: 'verdict', role: 'status' }, this.message);
     const tone = { right: 'right', wrong: 'wrong', weaker: 'near', shown: 'near', think: '', checking: '', done: '' }[this.phase];
+    if (tone) verdict.classList.add(tone);
     this.el.replaceChildren(
       head,
       h(
@@ -283,7 +287,7 @@ export class Trainer {
         ' ',
         d.task(m.move.color),
       ),
-      h('p', { class: `verdict ${tone}`, role: 'status' }, this.message),
+      verdict,
       h('div', { class: 'actions' }, actions),
       ...(this.phase === 'think' ? [typeForm] : []),
     );

@@ -23,7 +23,8 @@ const NAMES: Record<PieceSymbol, [string, string, string, string]> = {
 const at = (p: PieceAt) => `${p.square} шаршысындағы`;
 const nom = (p: PieceAt) => `${at(p)} ${NAMES[p.piece][0]}`;
 const acc = (p: PieceAt) => `${at(p)} ${NAMES[p.piece][1]}`;
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+/** Сөйлем басы. Шаршының аты (d4) әрқашан кіші әріппен жазылады. */
+const cap = (s: string) => (/^[a-h][1-8]/.test(s) ? s : s[0].toUpperCase() + s.slice(1));
 const sideGen = (c: Color) => (c === 'w' ? 'ақтардың' : 'қаралардың');
 const joinAnd = (list: string[]) =>
   list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} және ${list[list.length - 1]}`;
@@ -155,6 +156,7 @@ const kk: Dict = {
     progress: (i, n) => `${n} ішінен ${i}`,
     typeMove: 'Немесе жүрісті жаз',
     check: 'Тексеру',
+    noSuchMove: 'Мұнда ондай жүріс жоқ. Мысалы, былай жаз: Nf3 немесе e4.',
     checking: 'Жүріс тексерілуде…',
     hint: 'Көмек',
     hintPiece: (p) => `Мұқият қара: ${nom(p)} көмектеседі.`,
@@ -258,7 +260,9 @@ const kk: Dict = {
           text:
             e.gotValue === VALUE[e.got.piece]
               ? `Бұл айырбаста сен ${NAMES[e.gave.piece][1]} бересің, ал орнына тек ${NAMES[e.got.piece][1]} аласың.`
-              : `Бұл айырбаста сен ${NAMES[e.gave.piece][1]} бересің (бағасы ${VALUE[e.gave.piece]}), ал қайтаратының бар болғаны ${Math.max(0, e.gotValue)}.`,
+              : e.gotValue > 0
+                ? `Сен ${NAMES[e.gave.piece][1]} бересің (${VALUE[e.gave.piece]} ұпай), ал орнына бар болғаны ${e.gotValue} ұпай аласың.`
+                : `Сен ${NAMES[e.gave.piece][1]} бересің, ${NAMES[e.got.piece][1]} аласың, бірақ қарсылас әрі қарай тағы алады.`,
           rule: 'Айырбас алдында бағасын салыстыр: сарбаз 1, ат пен піл 3, тура 5, уәзір 9.',
         };
       case 'fork': {

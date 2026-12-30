@@ -106,7 +106,7 @@ export async function findMistakes(
     }))
     .filter((c) => c.move.color === color && c.loss >= MIN_LOSS * 0.8)
     .sort((a, b) => b.loss - a.loss)
-    .slice(0, limit + 3);
+    .slice(0, limit + 2);
 
   const checked: { loss: number; mistake: Mistake }[] = [];
   for (let i = 0; i < candidates.length; i++) {

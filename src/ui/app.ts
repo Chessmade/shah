@@ -212,7 +212,10 @@ export class App {
     const ucis = kind === 'punish' ? [m.move.uci, ...m.punishLine] : m.bestLine;
     const all = playLine(m.move.fenBefore, ucis, 40);
     const endsWithMate = all[all.length - 1]?.move.san.endsWith('#');
-    this.line = { kind, steps: endsWithMate ? all : all.slice(0, LINE_LENGTH), shown: 1 };
+    // Не обрываем вариант посреди размена: показываем его до первого тихого хода.
+    let end = LINE_LENGTH;
+    while (end < all.length && /[x+]/.test(all[end].move.san)) end++;
+    this.line = { kind, steps: endsWithMate ? all : all.slice(0, end), shown: 1 };
     this.renderPanel();
     this.updateBoard();
     this.showBoardOnScreen();
@@ -484,7 +487,10 @@ export class App {
       return;
     }
     this.panel.replaceChildren(
-      ...[this.analysisCard(), this.mistakeCard(), this.chartCard(), this.movesCard()].filter((x) => x !== null),
+      ...(this.mistakes[this.side]
+        ? [this.mistakeCard(), this.analysisCard(), this.chartCard(), this.movesCard()]
+        : [this.analysisCard(), this.chartCard(), this.movesCard()]
+      ).filter((x) => x !== null),
     );
     this.updateProgress();
   }

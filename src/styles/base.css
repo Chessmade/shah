@@ -76,7 +76,7 @@ button:disabled { cursor: default; }
   background: none; border: 0; border-radius: 8px; text-align: left; min-height: 44px;
 }
 .logo-mark { width: 34px; height: 34px; flex: none; }
-.logo-mark .piece-art { --fill: var(--yellow); --edge: #06363a; }
+.logo-mark .piece-art.w { --fill: #ffc91f; --edge: #06363a; }
 .logo-name { font-size: 1.5rem; font-weight: 700; line-height: 1; }
 .logo-tag { font-size: 0.875rem; opacity: 0.9; margin-left: 6px; display: none; }
 .top :focus-visible { outline-color: var(--yellow); }
@@ -175,6 +175,7 @@ button:disabled { cursor: default; }
 
 @media (min-width: 600px) {
   .logo-tag { display: inline; }
+  .top-in, .bottom { padding-inline: 20px; }
   .home { padding: 32px 20px 40px; }
   .card { padding: 20px; }
 }
