@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="Бесплатный разбор шахматных партий: простыми словами о том, где ошибка и как играть лучше." />
+    <meta name="theme-color" content="#007f86" />
+    <title>Шах</title>
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <script>
+      // Тема ставится до первой отрисовки, чтобы страница не мигала.
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('shah.theme'); } catch (e) {}
+        var dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
