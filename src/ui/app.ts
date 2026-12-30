@@ -364,6 +364,8 @@ export class App {
       h(
         'p',
         null,
+        // Адрес подставляет сборка на GitHub, поэтому он всегда ведёт на тот код, из которого собран сайт.
+        ...(import.meta.env.VITE_SOURCE_URL ? [link(import.meta.env.VITE_SOURCE_URL, f.siteSource), ' · '] : []),
         `${f.engine} Stockfish 19 · `,
         link(`${import.meta.env.BASE_URL}engine/COPYING.txt`, f.license),
         ' · ',

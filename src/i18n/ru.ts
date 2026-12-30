@@ -202,6 +202,7 @@ const ru = {
     engine: 'Анализ:',
     license: 'Лицензия GPL-3.0',
     source: 'Исходный код движка',
+    siteSource: 'Исходный код сайта',
     notices: 'Лицензии',
     voices: 'Реплики фигур',
   },
