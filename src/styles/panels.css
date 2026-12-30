@@ -1,0 +1,111 @@
+.game { max-width: 1160px; margin: 0 auto; padding: 10px 12px 28px; display: grid; gap: 14px; }
+.board-col { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.board-col .board { scroll-margin-top: 48px; }
+.panel { display: grid; gap: 14px; align-content: start; min-width: 0; }
+
+/* ——— Полоса шансов ——— */
+.chances { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: center; font-size: 0.875rem; font-weight: 500; font-variant-numeric: tabular-nums; }
+.chances .bar { height: 14px; border-radius: 7px; background: #17414a; overflow: hidden; box-shadow: inset 0 0 0 1.5px var(--ink); position: relative; }
+.chances .bar i { position: absolute; inset: 1.5px auto 1.5px 1.5px; width: calc(var(--white) - 1.5px); background: #fffdf6; transition: width 0.25s ease-out; border-radius: 6px 0 0 6px; }
+:root[data-theme='dark'] .chances .bar { box-shadow: inset 0 0 0 1.5px var(--ink-soft); }
+.chances.unknown .bar { opacity: 0.45; }
+.training .chances, .training .controls, .training .caption { display: none; }
+
+/* ——— Управление ——— */
+.controls { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.controls .icon-btn { width: 100%; height: 46px; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--line); color: var(--teal-deep); }
+.controls .icon-btn:hover:not(:disabled) { background: var(--sunken); }
+.controls .icon-btn:disabled { color: var(--ink-soft); opacity: 0.45; }
+.caption { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 36px; }
+.caption .btn { margin-left: auto; }
+.caption.in-line { background: var(--rule-bg); border-radius: 10px; padding: 6px 6px 6px 12px; }
+
+/* ——— Настройка разбора ——— */
+.setup { display: grid; gap: 10px; }
+.setup .card-head { margin: 0; }
+.side-piece { width: 24px; height: 24px; }
+.progress { display: grid; gap: 8px; }
+.progress .btn { justify-self: start; }
+.progress-bar { height: 18px; border-radius: 9px; background: var(--sunken); overflow: hidden; }
+.progress-bar i {
+  display: block; height: 100%; width: var(--done, 0%); min-width: 18px; border-radius: 9px; transition: width 0.3s;
+  background: var(--yellow)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='18' viewBox='0 0 52 18' fill='none' stroke='%23007f86' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M26 17V10C26 4 20 2 16.500 4.500 13 7 14.500 12.500 18.500 12 21 11.600 21 8.600 19 8.400M26 10C26 4 32 2 35.500 4.500 39 7 37.500 12.500 33.500 12 31 11.600 31 8.600 33 8.400'/%3E%3C/svg%3E")
+    left center / 52px 18px repeat-x;
+}
+.progress-text { font-variant-numeric: tabular-nums; }
+.notice { font-weight: 500; }
+.notice.failed { color: var(--red); }
+
+/* ——— Ошибка ——— */
+.mistakes { display: grid; gap: 12px; }
+.tabs b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #c8321d; color: #fff; font-size: 0.875rem; font-weight: 600; }
+.tabs span { font-size: 0.9375rem; white-space: nowrap; }
+.mistake-title { font-size: 1.375rem; font-weight: 700; line-height: 1.2; }
+.mistake-text { font-size: 1.0625rem; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.fact { background: var(--sunken); border-radius: 10px; padding: 8px 12px; min-width: 0; }
+.fact:last-child { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fact dt { font-size: 0.875rem; color: var(--ink-soft); display: flex; align-items: center; gap: 6px; }
+.fact.bad dt::before, .fact.good dt::before { content: ''; width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px #06282c; }
+.fact.bad dt::before { background: #e2412a; }
+.fact.good dt::before { background: #ffd02e; }
+.fact dd { font-size: 1.125rem; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions.pair { display: grid; grid-template-columns: 1fr 1fr; }
+.actions.pair .btn { padding-inline: 8px; }
+.line-moves { display: flex; flex-wrap: wrap; gap: 2px; }
+.line-moves button, .moves button {
+  border: 0; background: transparent; border-radius: 8px; min-height: 40px; padding: 4px 8px; font-weight: 500;
+}
+.line-moves small { color: var(--ink-soft); margin-right: 3px; font-size: 0.8125rem; }
+.line-moves button:hover, .moves button:hover { background: var(--sunken); }
+.line-moves button[data-current], .moves button[data-current] { background: var(--yellow); color: var(--on-yellow); }
+.line-moves button[data-current] small { color: inherit; }
+
+/* ——— График ——— */
+.chart { position: relative; margin-top: 8px; height: 132px; cursor: pointer; touch-action: pan-y; }
+.chart svg { display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .grid.mid { stroke: var(--ink-soft); stroke-dasharray: 3 4; }
+.chart .tick { font-size: 12px; fill: var(--ink-soft); }
+.chart .area { fill: var(--teal); opacity: 0.12; }
+.chart .curve { fill: none; stroke: var(--teal); stroke-width: 2; stroke-linejoin: round; }
+.chart .now { stroke: var(--ink); stroke-width: 1; }
+.chart .here { fill: var(--ink); stroke: var(--surface); stroke-width: 2; }
+.chart .dot circle { fill: #c8321d; stroke: var(--surface); stroke-width: 2; }
+.chart .dot text { fill: #fff; font-size: 11px; font-weight: 600; }
+.chart-tip {
+  position: absolute; bottom: 100%; transform: translate(-50%, 6px); padding: 4px 10px; border-radius: 8px;
+  background: var(--ink); color: var(--bg); font-size: 0.875rem; white-space: nowrap; pointer-events: none;
+}
+
+/* ——— Список ходов ——— */
+.moves { list-style: none; max-height: 260px; overflow-y: auto; margin: 8px 0; position: relative; overscroll-behavior: contain; }
+.moves li { display: grid; grid-template-columns: 2.6em 1fr 1fr; align-items: center; }
+.moves .no { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.moves .gap { padding-left: 8px; color: var(--ink-soft); }
+.moves button { text-align: left; display: flex; align-items: center; gap: 8px; }
+.badge { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: #c8321d; color: #fff; font-size: 0.75rem; }
+.keys { display: none; }
+@media (hover: hover) and (min-width: 700px) { .keys { display: block; } }
+
+/* ——— Тренировка ——— */
+.trainer { display: grid; gap: 12px; }
+.trainer .card-head { margin: 0; }
+.count { font-weight: 600; color: var(--teal-deep); margin-right: 4px; }
+.verdict { font-size: 1.0625rem; }
+.verdict:empty { display: none; }
+.verdict.right, .verdict.wrong, .verdict.near { border-radius: 10px; padding: 10px 12px; font-weight: 500; }
+.verdict.right { background: var(--sunken); color: var(--green); }
+.verdict.wrong { background: var(--red-soft); }
+.verdict.near { background: var(--rule-bg); }
+.typed { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.typed label { flex-basis: 100%; font-size: 0.9375rem; color: var(--ink-soft); }
+.typed input { flex: 1; min-width: 0; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); }
+.typed input[aria-invalid] { border-color: var(--red); }
+
+@media (min-width: 860px) {
+  .game { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 1fr); gap: 28px; padding: 20px 20px 40px; align-items: start; }
+  .board-col { position: sticky; top: 12px; max-width: calc(100vh - 170px); min-width: 380px; width: 100%; justify-self: end; }
+}

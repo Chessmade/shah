@@ -1,0 +1,48 @@
+.board {
+  position: relative; aspect-ratio: 1; width: 100%; border-radius: 10px; overflow: hidden;
+  background: var(--sq-dark); user-select: none; -webkit-user-select: none;
+  box-shadow: 0 0 0 3px #06494f, var(--shadow);
+}
+.board.interactive { touch-action: none; cursor: pointer; }
+.squares { position: absolute; inset: 0; display: grid; grid-template: repeat(8, 1fr) / repeat(8, 1fr); }
+.sq { position: relative; }
+.sq.light { background: var(--sq-light); --coord: #1b6f73; }
+.sq.dark { background: var(--sq-dark); --coord: #05363a; }
+.coord { position: absolute; font-size: clamp(9px, 2.6cqw, 12px); font-weight: 600; line-height: 1; color: var(--coord); }
+.coord.file { right: 3px; bottom: 3px; }
+.coord.rank { left: 3px; top: 3px; }
+.sq::before { content: ''; position: absolute; inset: 0; }
+.sq.last::before { background: rgb(255 201 31 / 0.55); }
+.sq.mark::before { box-shadow: inset 0 0 0 4px #d8321a; }
+.sq.check::before { background: radial-gradient(circle, rgb(216 50 26 / 0.95) 25%, transparent 75%); }
+.sq.selected::before { background: rgb(255 201 31 / 0.85); }
+.sq.target::after {
+  content: ''; position: absolute; inset: 36%; border-radius: 50%; background: rgb(6 54 58 / 0.5);
+}
+.sq.target.occupied::after { inset: 4%; background: none; border: 4px solid rgb(6 54 58 / 0.55); }
+
+.pieces { position: absolute; inset: 0; pointer-events: none; }
+.piece {
+  position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; padding: 0.6%;
+  transition: transform 0.18s ease-out; will-change: transform;
+}
+.pieces.instant .piece, .piece.dragging { transition: none; }
+.piece.dragging { z-index: 2; filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.35)); }
+
+.piece-art { display: block; width: 100%; height: 100%; overflow: visible; fill: var(--fill); stroke: var(--edge); stroke-width: 4; stroke-linejoin: round; stroke-linecap: round; }
+.piece-art.w { --fill: #fffdf6; --edge: #12343a; }
+.piece-art.b { --fill: #17414a; --edge: #04171b; --inner: #8fd3d1; }
+.piece-art .line { fill: none; stroke: var(--inner, var(--edge)); stroke-width: 3.5; }
+.piece-art .eye { fill: var(--inner, var(--edge)); stroke: none; }
+
+.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.arrow { stroke: #06282c; stroke-width: 0.035; stroke-linejoin: round; opacity: 0.92; }
+.arrow.bad { fill: #e2412a; }
+.arrow.good { fill: #ffd02e; }
+.arrow.threat { fill: #ff8a3d; }
+
+.promotion {
+  position: absolute; z-index: 3; inset: 0; background: rgb(4 23 27 / 0.55);
+  display: grid; grid-template-columns: repeat(4, 1fr); align-content: center; gap: 6px; padding: 0 8%;
+}
+.promotion button { aspect-ratio: 1; border: 0; border-radius: 12px; background: var(--sq-light); padding: 8%; }
