@@ -13,6 +13,8 @@ export interface Situation {
   kind: Explanation['kind'];
   /** Фигура, с которой случилась беда: съеденная, связанная, отданная, не взятая. */
   victim?: PieceSymbol;
+  /** Какую фигуру игрока из-за этой ошибки съели, неважно каким приёмом. */
+  lostPiece?: PieceSymbol;
   /** Пострадавшей фигурой пошли этим самым ходом. */
   victimJustMoved: boolean;
   /** Какая фигура соперника её забрала. */
@@ -58,10 +60,22 @@ export function situationOf(m: Mistake): Situation {
   switch (e.kind) {
     case 'undefended':
     case 'attacked':
-      return { ...facts, victim: e.target.piece, victimJustMoved: e.cause === 'movedThere', takenBy: e.attacker.piece };
+      return {
+        ...facts,
+        victim: e.target.piece,
+        lostPiece: e.target.piece,
+        victimJustMoved: e.cause === 'movedThere',
+        takenBy: e.attacker.piece,
+      };
     case 'badTrade': {
       const taking = line.find((s) => s.move.to === e.gave.square && s.move.captured === e.gave.piece);
-      return { ...facts, victim: e.gave.piece, victimJustMoved: true, takenBy: taking?.move.piece };
+      return {
+        ...facts,
+        victim: e.gave.piece,
+        lostPiece: e.gave.piece,
+        victimJustMoved: true,
+        takenBy: taking?.move.piece,
+      };
     }
     case 'missedCapture':
       return { ...facts, victim: e.target.piece, free: e.free };
@@ -72,19 +86,38 @@ export function situationOf(m: Mistake): Situation {
       return {
         ...facts,
         targets: e.targets.map((t) => t.piece),
+        lostPiece: e.role === 'allowed' ? line[taking]?.move.captured : undefined,
         queenLeftRookLost: queenLeft && line[taking].move.captured === 'r',
       };
     }
     case 'pin':
-      return { ...facts, victim: e.pinned.piece, behind: e.behind.piece, pinnedPieceLost: !e.guarded };
-    case 'discovered':
-      return { ...facts, victim: e.target.piece, opener: e.mover.piece };
+      return {
+        ...facts,
+        victim: e.pinned.piece,
+        lostPiece: e.role === 'allowed' ? (e.guarded ?? e.pinned).piece : undefined,
+        behind: e.behind.piece,
+        pinnedPieceLost: !e.guarded,
+      };
+    case 'discovered': {
+      // Забрать могла и открывшаяся фигура, и та, что отошла.
+      const taking = line.find(
+        (s, i) =>
+          i > 0 && s.move.captured && s.move.captured !== 'p' && [e.slider.square, e.mover.square].includes(s.move.from),
+      );
+      return {
+        ...facts,
+        victim: e.target.piece,
+        lostPiece: e.role === 'allowed' ? taking?.move.captured : undefined,
+        opener: e.mover.piece,
+      };
+    }
     case 'allowedMate':
       return { ...facts, getsMated: true };
     case 'backRank': {
       const last = line[line.length - 1];
       return {
         ...facts,
+        lostPiece: e.lost?.piece,
         getsMated: e.mateIn !== undefined,
         lockedByOwnPawns: e.mateIn !== undefined && last !== undefined && pawnsLockKing(last.after),
       };

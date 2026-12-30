@@ -9,6 +9,8 @@ import type { Score } from '../src/core/chances';
 import { parseGame, toPlyMove } from '../src/core/game';
 import { MAX_VOICES, pickVoices, voiceFor } from '../src/core/situation';
 import { EXAMPLE_PGN } from '../src/example';
+import kk from '../src/i18n/kk';
+import ru from '../src/i18n/ru';
 import { VOICES } from '../src/voices';
 
 interface Setup {
@@ -44,6 +46,10 @@ const LOCKED_BY_ROOK: Setup = { ...LOCKED_BY_PAWNS, fen: '3r2k1/5ppp/8/8/8/8/5PR
 const FORK_ROOK_LOST: Setup = { fen: '6k1/pp3pp1/7p/8/1n6/8/PP2QPPP/R5K1 w - - 0 1', move: 'Qe3', best: 'a2a3 b4c6', punish: 'b4c2 e3d2 c2a1 d2d4' };
 const PINNED_TO_KING: Setup = { fen: '4k3/pp3ppp/2np4/8/8/8/PP3PPP/4R1K1 b - - 0 1', move: 'Ne5', best: 'e8d7 e1d1', punish: 'f2f4 e8d7 f4e5 d6e5 e1e5' };
 const STALEMATE: Setup = { fen: '7k/8/6K1/8/8/8/8/5Q2 w - - 0 1', move: 'Qf7', best: 'f1f8', punish: '', before: { mate: 1 }, after: { cp: 0 } };
+const BISHOP_PINNED: Setup = { fen: '4k3/pp3ppp/8/3p4/8/3b4/PP3PPP/4R1K1 b - - 0 1', move: 'Be4', best: 'e8d7 e1d1', punish: 'f2f3 e8d7 f3e4 d5e4 e1e4' };
+/** 4... Кxe4 из партии-примера: ферзь ставит шах и забирает коня. */
+const knightForked = parseGame(EXAMPLE_PGN).moves[7];
+const QUEEN_FORKS_KNIGHT: Setup = { fen: knightForked.fenBefore, move: knightForked.san, best: 'g7g6 d2d4', punish: 'd1a4 b8c6 a4e4' };
 const knightOpens = parseGame(EXAMPLE_PGN).moves[32];
 const KNIGHT_OPENS_BISHOP: Setup = { fen: knightOpens.fenBefore, move: knightOpens.san, best: 'c3b5 c6b5', punish: 'e5f3 g2f3 g7d4 d1d4', before: { cp: 270 }, after: { cp: -20 } };
 
@@ -61,9 +67,9 @@ const ROWS: Row[] = [
   {
     text: 'В Казахстане меня даже на доске съедают',
     yes: KNIGHT_EATEN, who: ['n', 'w'],
-    no: { fen: 'r1bqkb1r/pp3ppp/2np1n2/4p3/3NP3/2N1B3/PPP2PPP/R2QKB1R w KQkq - 0 7', move: 'a3', best: 'd4f3 f8e7', punish: 'e5d4 e3d4 c6d4 d1d4' },
-    whyNot: 'конь был защищён',
-    noKind: 'attacked',
+    no: { fen: 'rnbqkbnr/pppp1ppp/8/4p3/4P3/8/PPPP1PPP/RNBQKBNR w KQkq - 0 2', move: 'Ba6', best: 'g1f3 b8c6', punish: 'b7a6 g1f3' },
+    whyNot: 'съели слона, а не коня',
+    noKind: 'undefended',
   },
   {
     text: 'Под пешку. Красавчик, чё сказать',
@@ -102,7 +108,7 @@ const ROWS: Row[] = [
   },
   {
     text: 'Я бы свалил, но сзади начальство',
-    yes: PINNED_TO_KING, who: ['n', 'b'],
+    yes: BISHOP_PINNED, who: ['b', 'b'],
     no: { fen: '4k3/pp3pp1/7p/4p3/6b1/5N2/PP3PP1/3QK3 w - - 0 1', move: 'a3', best: 'd1d3 g4f3', punish: 'e5e4 a3a4 e4f3 g2f3 g4h5' },
     whyNot: 'сзади ферзь, а не король',
     noKind: 'pin',
@@ -144,6 +150,38 @@ describe.each(ROWS)('«$text»', ({ text, yes, who, no, whyNot, noKind }) => {
   it(`молчит: ${whyNot}`, () => {
     expect(mistake(no).explanation.kind).toBe(noKind);
     expect(says(no)?.text).not.toBe(text);
+  });
+});
+
+describe('конь съеден: эта реплика важнее всех', () => {
+  const EATEN = 'В Казахстане меня даже на доске съедают';
+
+  it('партия-пример за чёрных, 4... Кxe4: коня забрали вилкой', () => {
+    const m = mistake(QUEEN_FORKS_KNIGHT);
+    expect(m.explanation).toMatchObject({ kind: 'fork', role: 'allowed', forker: { piece: 'q' } });
+    expect(voiceFor(m)).toEqual({ text: EATEN, piece: 'n', color: 'b' });
+  });
+
+  const others: [string, Setup, string][] = [
+    ['конь был защищён, но размен невыгоден', { fen: 'r1bqkb1r/pp3ppp/2np1n2/4p3/3NP3/2N1B3/PPP2PPP/R2QKB1R w KQkq - 0 7', move: 'a3', best: 'd4f3 f8e7', punish: 'e5d4 e3d4 c6d4 d1d4' }, 'attacked'],
+    ['конь был связан с королём', PINNED_TO_KING, 'pin'],
+    ['коня отдали за пешку', { fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3', move: 'Nxe5', best: 'f1b5 a7a6', punish: 'c6e5 d2d4' }, 'badTrade'],
+  ];
+  it.each(others)('%s', (_name, setup, kind) => {
+    const m = mistake(setup);
+    expect(m.explanation.kind).toBe(kind);
+    expect(voiceFor(m)?.text).toBe(EATEN);
+  });
+});
+
+describe('правило после вилки', () => {
+  it('говорит о той фигуре, которая напала', () => {
+    const names = { best: '', reply: '' };
+    const byQueen = ru.explain(mistake(QUEEN_FORKS_KNIGHT).explanation, names).rule;
+    expect(byQueen).toContain('ферзь соперника');
+    expect(byQueen).not.toMatch(/кон[ья]/);
+    expect(ru.explain(mistake(FORK_ROOK_LOST).explanation, names).rule).toContain('конь соперника');
+    expect(kk.explain(mistake(QUEEN_FORKS_KNIGHT).explanation, names).rule).toContain('уәзір');
   });
 });
 

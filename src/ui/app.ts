@@ -345,7 +345,6 @@ export class App {
           icon(dark ? 'sun' : 'moon'),
         ),
       ),
-      h('div', { class: 'ornament', 'aria-hidden': 'true' }),
     );
   }
 

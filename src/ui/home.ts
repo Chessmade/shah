@@ -12,7 +12,8 @@ export interface HomeProps {
   onOpen: (game: GameRecord) => void;
 }
 
-const DEMO_FEN = 'rnbqkb1r/pp2pppp/3p4/2p5/4n3/2P2N2/PP1PBPPP/RNBQK2R w KQkq - 0 5';
+/** 17. Qd4: ошибка белых из той же партии, что открывает кнопка «Взять пример». */
+const DEMO_MOVE = parseGame(EXAMPLE_PGN).moves[32];
 
 export function home({ draft, onDraft, onOpen }: HomeProps): HTMLElement {
   const d = t();
@@ -105,7 +106,7 @@ export function home({ draft, onDraft, onOpen }: HomeProps): HTMLElement {
         'button',
         {
           type: 'button',
-          class: 'btn quiet',
+          class: 'btn',
           onclick: () => {
             area.value = EXAMPLE_PGN;
             onDraft(area.value);
@@ -132,12 +133,12 @@ export function home({ draft, onDraft, onOpen }: HomeProps): HTMLElement {
 
   const demo = new BoardView();
   demo.set({
-    fen: DEMO_FEN,
-    orientation: 'b',
-    marks: ['e4'],
+    fen: DEMO_MOVE.fenAfter,
+    orientation: 'w',
+    marks: ['d4'],
     arrows: [
-      { from: 'd1', to: 'a4', tone: 'threat' },
-      { from: 'a4', to: 'e4', tone: 'bad' },
+      { from: 'e5', to: 'f3', tone: 'threat' },
+      { from: 'g7', to: 'd4', tone: 'bad' },
     ],
     label: d.hero.demoText,
   });

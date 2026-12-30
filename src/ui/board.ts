@@ -160,8 +160,8 @@ export class BoardView {
         const angle = (Math.atan2(dy, dx) * 180) / Math.PI;
         const s = 0.3;
         const e = len - 0.1;
-        const neck = e - 0.42;
-        const d = `M${s} -.09H${neck}V-.27L${e} 0L${neck} .27V.09H${s}Z`;
+        const neck = e - 0.3;
+        const d = `M${s} -.04H${neck}V-.15L${e} 0L${neck} .15V.04H${s}Z`;
         return `<path class="arrow ${tone}" d="${d}" transform="translate(${x1 + 0.5} ${y1 + 0.5}) rotate(${angle})"/>`;
       })
       .join('');
