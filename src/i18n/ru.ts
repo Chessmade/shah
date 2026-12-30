@@ -203,6 +203,7 @@ const ru = {
     license: 'Лицензия GPL-3.0',
     source: 'Исходный код движка',
     notices: 'Лицензии',
+    voices: 'Реплики фигур',
   },
 
   explain(e: Explanation, { best, reply }: ExplainNames): ExplainedText {

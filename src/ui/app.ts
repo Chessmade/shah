@@ -4,6 +4,7 @@ import { analyzeGame, findMistakes, type Analysis, type Mistake } from '../core/
 import { chancesFor } from '../core/chances';
 import { playLine, type LineStep } from '../core/exchange';
 import type { GameRecord } from '../core/game';
+import { pickVoices } from '../core/situation';
 import { UciEngine } from '../core/uci';
 import { workerTransport } from '../core/worker-transport';
 import { currentLang, LANGS, setLang, t, type Lang } from '../i18n';
@@ -360,6 +361,7 @@ export class App {
       'footer',
       { class: 'bottom' },
       t().needsReview ? h('p', null, t().needsReview) : null,
+      this.voicesAvailable ? this.voicesSwitch() : null,
       h(
         'p',
         null,
@@ -371,6 +373,16 @@ export class App {
         link(`${import.meta.env.BASE_URL}THIRD_PARTY.txt`, f.notices),
       ),
     );
+  }
+
+  private voicesSwitch(): HTMLElement {
+    const box = h('input', { type: 'checkbox', checked: localStorage.getItem('shah.voices') !== 'off' });
+    box.addEventListener('change', () => {
+      localStorage.setItem('shah.voices', box.checked ? 'on' : 'off');
+      this.renderPanel();
+      this.updateBoard();
+    });
+    return h('label', { class: 'voices-switch' }, box, t().footer.voices);
   }
 
   private renderControls(): void {
@@ -568,6 +580,23 @@ export class App {
       phase === 'loading' ? a.loadingEngine : phase === 'positions' ? a.positions(done, total) : a.refining;
   }
 
+  /** Реплики есть только на русском: казахские напишут отдельно. */
+  private get voicesAvailable(): boolean {
+    return currentLang() === 'ru';
+  }
+
+  private voiceLine(list: Mistake[], m: Mistake): HTMLElement | null {
+    if (!this.voicesAvailable || localStorage.getItem('shah.voices') === 'off') return null;
+    const spoken = pickVoices(list).get(m.ply);
+    if (!spoken) return null;
+    return h(
+      'p',
+      { class: 'voice' },
+      h('span', { class: 'voice-icon', html: pieceSvg(spoken.piece, spoken.color) }),
+      `«${spoken.text}»`,
+    );
+  }
+
   private mistakeCard(): HTMLElement | null {
     const d = t();
     const list = this.mistakes[this.side];
@@ -605,6 +634,7 @@ export class App {
       'section',
       { class: 'card mistakes' },
       tabs,
+      this.voiceLine(list, m),
       h('h2', { class: 'mistake-title' }, title),
       h('p', { class: 'mistake-text' }, text),
       h(

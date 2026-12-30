@@ -188,6 +188,7 @@ const kk: Dict = {
     license: 'GPL-3.0 лицензиясы',
     source: 'Бағдарламаның бастапқы коды',
     notices: 'Лицензиялар',
+    voices: 'Фигуралардың сөздері',
   },
 
   explain(e, { best, reply }) {
