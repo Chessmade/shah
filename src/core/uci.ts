@@ -26,6 +26,8 @@ export interface SearchRequest {
 
 export interface Evaluator {
   search(request: SearchRequest): Promise<EngineResult>;
+  /** Забыть всё, что считали раньше. */
+  newGame(): Promise<void>;
 }
 
 export class AnalysisCancelled extends Error {

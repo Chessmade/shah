@@ -1,6 +1,6 @@
 /** Состояние сайта и сборка экранов. Расчёты лежат в core, здесь только показ. */
 import type { Color } from 'chess.js';
-import { analyzeGame, findMistakes, type Analysis, type Mistake } from '../core/analyze';
+import { analyzeSide, type Analysis, type Mistake } from '../core/analyze';
 import { chancesFor } from '../core/chances';
 import { playLine, type LineStep } from '../core/exchange';
 import type { GameRecord } from '../core/game';
@@ -147,17 +147,13 @@ export class App {
       report('loading', 0, 1);
       const engine = this.getEngine();
       await engine.whenReady();
-      if (!this.analysis) await engine.newGame();
-      const analysis =
-        this.analysis ??
-        (await analyzeGame(engine, game, { signal, onProgress: (d, n) => report('positions', d, n) }));
-      if (signal.aborted) return;
-      this.analysis = analysis;
-      const found = await findMistakes(engine, game, analysis, side, {
+      const { analysis, mistakes: found } = await analyzeSide(engine, game, side, {
         signal,
-        onProgress: (d, n) => report('refining', d, n),
+        onPositions: (d, n) => report('positions', d, n),
+        onMistakes: (d, n) => report('refining', d, n),
       });
       if (signal.aborted) return;
+      this.analysis = analysis;
       this.mistakes[side] = found;
       this.status = { state: 'idle' };
       if (found.length) this.selectMistake(0);
@@ -186,7 +182,7 @@ export class App {
     this.orientation = side;
     this.selected = null;
     this.line = null;
-    // Позиции уже посчитаны: для другой стороны остаётся только проверить её ошибки.
+    // Одну сторону уже разобрали, значит, человек хочет увидеть и другую: начинаем сразу.
     if (this.analysis && !this.mistakes[side]) void this.analyze();
     else if (this.mistakes[side]?.length) this.selectMistake(0);
     this.renderPanel();

@@ -126,6 +126,31 @@ export async function findMistakes(
     .sort((a, b) => a.ply - b.ply);
 }
 
+/**
+ * Полный разбор одной стороны: оценка партии и её главные ошибки.
+ *
+ * Движок помнит прошлые позиции, и от этой памяти зависят его линии. Поэтому каждая сторона
+ * начинает с чистой памяти и заново проходит всю партию. Так объяснение не меняется от того,
+ * кого разобрали первым. Просто стереть память перед проверкой ошибок нельзя: быстрый проход
+ * помогает движку найти точную линию, без него чаще выходит «Позиция стала хуже».
+ */
+export async function analyzeSide(
+  engine: Evaluator,
+  game: GameRecord,
+  color: Color,
+  options: {
+    signal?: AbortSignal;
+    onPositions?: (done: number, total: number) => void;
+    onMistakes?: (done: number, total: number) => void;
+  } = {},
+): Promise<{ analysis: Analysis; mistakes: Mistake[] }> {
+  const { signal } = options;
+  await engine.newGame();
+  const analysis = await analyzeGame(engine, game, { signal, onProgress: options.onPositions });
+  const mistakes = await findMistakes(engine, game, analysis, color, { signal, onProgress: options.onMistakes });
+  return { analysis, mistakes };
+}
+
 export function buildMistake(ply: number, move: PlyMove, before: PositionEval, after: PositionEval): Mistake {
   const bestUci = before.pv[0];
   const best = new Chess(move.fenBefore).move({

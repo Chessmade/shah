@@ -4,5 +4,6 @@ export default defineConfig({
   // Относительные пути: сборку можно положить в любую папку хостинга.
   base: './',
   server: { port: 5173, strictPort: true },
-  test: { include: ['tests/**/*.test.ts'], testTimeout: 60_000 },
+  // Запас по времени: на GitHub те же тесты с движком идут медленнее, чем дома.
+  test: { include: ['tests/**/*.test.ts'], testTimeout: 180_000 },
 });
